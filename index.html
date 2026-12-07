@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Cơ Khí KHTN 8 - Tác dụng làm quay của lực</title>
+<style>
+:root {
+  --bg-black: #0a0f16;
+  --bg-dark: #131b26;
+  --bg-panel: #1a2432;
+  --bg-card: #22303f;
+  --steel: #78909c;
+  --steel-light: #b0bec5;
+  --steel-dark: #37474f;
+  --hazard: #ffc107;
+  --hazard-dark: #f57f17;
+  --safety: #ff6f00;
+  --safety-dark: #e65100;
+  --accent: #00e5ff;
+  --accent-dark: #0097a7;
+  --red: #f44336;
+  --red-dark: #c62828;
+  --green: #4caf50;
+  --green-dark: #2e7d32;
+  --text: #eceff1;
+  --text-dim: #90a4ae;
+  --border: rgba(255,193,7,0.25);
+  --glow: 0 0 20px rgba(255,193,7,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  background: var(--bg-black);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    linear-gradient(rgba(255,193,7,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,193,7,0.02) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* ========== HEADER ========== */
+header {
+  background:
+    linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-black) 100%);
+  padding: 40px 20px 30px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid var(--hazard);
+  box-shadow: 0 10px 40px rgba(255,193,7,0.15);
+}
+/* Hazard stripes */
+header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(45deg,
+    var(--hazard) 0, var(--hazard) 15px,
+    var(--bg-black) 15px, var(--bg-black) 30px);
+  z-index: 2;
+}
+header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(-45deg,
+    var(--hazard) 0, var(--hazard) 12px,
+    var(--bg-black) 12px, var(--bg-black) 24px);
+  z-index: 2;
+}
+/* Decorative gears */
+.gear-deco {
+  position: absolute;
+  font-size: 80px;
+  color: var(--hazard);
+  opacity: 0.08;
+  animation: gearSpin 10s linear infinite;
+  z-index: 1;
+}
+.gear-deco.g1 { top: 15%; left: 5%; }
+.gear-deco.g2 { top: 60%; right: 6%; animation-direction: reverse; font-size: 100px; }
+.gear-deco.g3 { top: 70%; left: 15%; font-size: 60px; animation-duration: 15s; }
+.gear-deco.g4 { top: 20%; right: 15%; font-size: 50px; animation-direction: reverse; }
+@keyframes gearSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.header-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 950px;
+  margin: 0 auto;
+}
+.school-line {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--hazard);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  text-shadow: 0 0 10px rgba(255,193,7,0.6);
+}
+header h1 {
+  font-size: clamp(22px, 4.5vw, 38px);
+  font-weight: 900;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+  color: var(--hazard);
+  text-shadow:
+    2px 2px 0 var(--safety-dark),
+    4px 4px 0 rgba(0,0,0,0.5),
+    0 0 30px rgba(255,193,7,0.4);
+}
+.header-sub {
+  font-size: clamp(11px, 1.8vw, 14px);
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.teacher-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 10px 22px;
+  border: 2px solid var(--hazard);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: var(--glow);
+  position: relative;
+}
+.teacher-plate::before {
+  content: '⚙';
+  position: absolute;
+  left: -12px; top: -12px;
+  color: var(--hazard);
+  font-size: 20px;
+  animation: gearSpin 4s linear infinite;
+}
+
+/* ========== STATS ========== */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--bg-dark);
+  border-bottom: 2px solid var(--border);
+}
+.stat-box {
+  text-align: center;
+  padding: 8px 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--hazard);
+  min-width: 100px;
+}
+.stat-box .num {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--hazard);
+  line-height: 1.2;
+}
+.stat-box .lbl {
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* ========== NAV ========== */
+.nav-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg-black);
+  padding: 12px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-wrap: wrap;
+  border-bottom: 3px solid var(--hazard-dark);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.nav-btn {
+  padding: 9px 16px;
+  background: var(--bg-panel);
+  border: 2px solid var(--steel-dark);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+}
+.nav-btn:hover {
+  border-color: var(--hazard);
+  color: var(--hazard);
+  background: var(--bg-card);
+  transform: translateY(-2px);
+}
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--hazard-dark), var(--hazard));
+  color: var(--bg-black);
+  border-color: var(--hazard);
+  box-shadow: 0 0 20px rgba(255,193,7,0.5);
+}
+
+/* ========== MAIN ========== */
+.main-lab {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+.lab-panel {
+  display: none;
+  animation: panelIn 0.4s ease;
+}
+.lab-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== DASHBOARD ========== */
+.dash-hero {
+  text-align: center;
+  padding: 20px 20px 30px;
+}
+.dash-hero h2 {
+  font-size: 26px;
+  color: var(--hazard);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(255,193,7,0.4);
+}
+.dash-hero p {
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+.dash-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 26px 22px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--hazard);
+  position: relative;
+  overflow: hidden;
+}
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, var(--hazard), transparent 70%);
+  opacity: 0.15;
+}
+.dash-card:hover {
+  border-color: var(--hazard);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(255,193,7,0.2);
+}
+.dash-card .dash-icon {
+  font-size: 46px;
+  margin-bottom: 12px;
+  display: block;
+  filter: drop-shadow(0 0 15px rgba(255,193,7,0.5));
+}
+.dash-card h3 {
+  font-size: 15px;
+  color: var(--hazard);
+  margin-bottom: 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.dash-card p {
+  color: var(--text-dim);
+  font-size: 11.5px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.dash-card .enter-tag {
+  display: inline-block;
+  padding: 5px 14px;
+  background: var(--hazard-dark);
+  color: var(--bg-black);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+/* ========== TOOLBAR ========== */
+.lab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 14px 20px;
+  background: linear-gradient(90deg, var(--bg-panel), var(--bg-card));
+  border-left: 5px solid var(--hazard);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.back-btn {
+  padding: 8px 16px;
+  background: var(--bg-black);
+  color: var(--hazard);
+  border: 2px solid var(--hazard);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.back-btn:hover {
+  background: var(--hazard);
+  color: var(--bg-black);
+}
+.lab-toolbar h2 {
+  flex: 1;
+  font-size: 18px;
+  color: var(--text);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.lab-tag {
+  padding: 4px 14px;
+  background: rgba(255,111,0,0.15);
+  color: var(--safety);
+  border: 1px solid var(--safety);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ========== WORKSPACE ========== */
+.lab-workspace {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+@media(max-width: 950px) { .lab-workspace { grid-template-columns: 1fr; } }
+
+.canvas-panel {
+  background: #000;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--hazard);
+  position: relative;
+  overflow: hidden;
+}
+.canvas-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hazard), transparent);
+  animation: scanH 3s linear infinite;
+}
+@keyframes scanH {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.canvas-panel canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #050a10;
+}
+
+.control-panel {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 20px;
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--safety);
+}
+.ctrl-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--hazard);
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--hazard-dark);
+}
+
+/* ========== SLIDERS ========== */
+.slider-row {
+  margin-bottom: 14px;
+}
+.slider-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.slider-row label span:last-child {
+  color: var(--hazard);
+  background: rgba(255,193,7,0.1);
+  padding: 2px 10px;
+  border: 1px solid var(--hazard);
+  font-size: 11px;
+  min-width: 70px;
+  text-align: center;
+}
+input[type=range] {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-black);
+  outline: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--hazard);
+  cursor: pointer;
+  border: 2px solid var(--bg-black);
+  box-shadow: 0 0 10px var(--hazard);
+  border-radius: 50%;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* ========== BUTTONS ========== */
+.btn-mech {
+  width: 100%;
+  padding: 11px 16px;
+  border: 2px solid;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-yellow { color: var(--hazard); border-color: var(--hazard); }
+.btn-yellow:hover { background: var(--hazard); color: var(--bg-black); box-shadow: 0 0 20px var(--hazard); }
+.btn-orange { color: var(--safety); border-color: var(--safety); }
+.btn-orange:hover { background: var(--safety); color: var(--bg-black); box-shadow: 0 0 20px var(--safety); }
+.btn-cyan { color: var(--accent); border-color: var(--accent); }
+.btn-cyan:hover { background: var(--accent); color: var(--bg-black); box-shadow: 0 0 20px var(--accent); }
+.btn-green { color: var(--green); border-color: var(--green); }
+.btn-green:hover { background: var(--green); color: var(--bg-black); box-shadow: 0 0 20px var(--green); }
+.btn-red { color: var(--red); border-color: var(--red); }
+.btn-red:hover { background: var(--red); color: var(--bg-black); box-shadow: 0 0 20px var(--red); }
+.btn-gray { color: var(--text-dim); border-color: var(--text-dim); }
+.btn-gray:hover { background: var(--text-dim); color: var(--bg-black); }
+
+/* ========== INFO HUD ========== */
+.info-hud {
+  background: var(--bg-black);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--hazard);
+  padding: 14px;
+  margin-top: 14px;
+  position: relative;
+}
+.info-hud::before {
+  content: '▸ DATA';
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  background: var(--bg-black);
+  padding: 0 8px;
+  color: var(--hazard);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 12px;
+  border-bottom: 1px dashed rgba(255,193,7,0.1);
+  letter-spacing: 0.5px;
+}
+.hud-row:last-child { border-bottom: none; }
+.hud-row .hud-label { color: var(--text-dim); text-transform: uppercase; }
+.hud-row .hud-value {
+  color: var(--hazard);
+  font-weight: 800;
+}
+
+/* ========== STATUS ========== */
+.status-banner {
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-left: 4px solid;
+  line-height: 1.6;
+  background: var(--bg-black);
+}
+.status-banner.info { border-color: var(--accent); color: var(--accent); }
+.status-banner.warn { border-color: var(--safety); color: var(--safety); background: rgba(255,111,0,0.08); }
+.status-banner.danger { border-color: var(--red); color: var(--red); background: rgba(244,67,54,0.08); }
+.status-banner.success { border-color: var(--green); color: var(--green); background: rgba(76,175,80,0.08); }
+
+/* ========== THEORY ========== */
+.theory-block {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 22px;
+  border: 2px solid var(--border);
+  border-left: 5px solid var(--accent);
+  margin-top: 22px;
+}
+.theory-block h3 {
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theory-block p {
+  font-size: 13px;
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.theory-block ul {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+.theory-block li {
+  font-size: 12.5px;
+  margin-bottom: 6px;
+  line-height: 1.6;
+}
+.formula-mech {
+  background: var(--bg-black);
+  border: 2px dashed var(--hazard);
+  padding: 14px 20px;
+  margin: 12px 0;
+  text-align: center;
+  font-family: 'Consolas', monospace;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--hazard);
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(255,193,7,0.5);
+  position: relative;
+}
+.formula-mech::before {
+  content: '▸ FORMULA';
+  position: absolute;
+  top: -10px;
+  left: 15px;
+  background: var(--bg-black);
+  padding: 0 8px;
+  color: var(--safety);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* ========== QUIZ ========== */
+.quiz-head {
+  text-align: center;
+  margin-bottom: 25px;
+}
+.quiz-head h2 {
+  font-size: 26px;
+  color: var(--hazard);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  text-shadow: 0 0 20px rgba(255,193,7,0.4);
+}
+.quiz-stats {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  background: var(--bg-panel);
+  padding: 20px;
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--hazard);
+  margin-bottom: 22px;
+}
+.q-stat { text-align: center; }
+.q-stat .q-num {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--hazard);
+  line-height: 1;
+  text-shadow: 0 0 15px rgba(255,193,7,0.5);
+}
+.q-stat .q-lbl {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.quiz-list { max-width: 900px; margin: 0 auto; }
+.q-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 20px;
+  margin-bottom: 14px;
+  border: 2px solid var(--border);
+  border-left: 4px solid var(--hazard);
+  transition: all 0.3s;
+}
+.q-card.correct { border-left-color: var(--green); }
+.q-card.wrong { border-left-color: var(--red); }
+.q-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.q-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--hazard);
+  color: var(--bg-black);
+  font-weight: 900;
+  font-size: 14px;
+}
+.q-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+.q-opts { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  padding: 11px 14px;
+  background: var(--bg-black);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12.5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+}
+.q-opt:hover {
+  border-color: var(--hazard);
+  background: rgba(255,193,7,0.05);
+  transform: translateX(4px);
+}
+.q-opt.correct {
+  background: rgba(76,175,80,0.1);
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.q-opt.wrong {
+  background: rgba(244,67,54,0.1);
+  border-color: var(--red);
+  color: var(--red);
+}
+.q-opt.disabled { pointer-events: none; opacity: 0.9; }
+.q-letter {
+  font-weight: 900;
+  color: var(--hazard);
+  flex-shrink: 0;
+}
+.q-opt.correct .q-letter { color: var(--green); }
+.q-opt.wrong .q-letter { color: var(--red); }
+.q-explain {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(255,193,7,0.05);
+  border-left: 3px solid var(--hazard);
+  font-size: 12px;
+  display: none;
+  line-height: 1.6;
+}
+.q-explain.show { display: block; animation: panelIn 0.3s; }
+.q-explain b { color: var(--hazard); }
+
+/* ========== ESSAY ========== */
+.essay-list { max-width: 900px; margin: 0 auto; }
+.essay-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 20px;
+  margin-bottom: 14px;
+  border: 2px solid var(--border);
+  border-left: 4px solid var(--accent);
+}
+.essay-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+.essay-btn:hover {
+  background: var(--accent);
+  color: var(--bg-black);
+  box-shadow: 0 0 20px var(--accent);
+}
+.essay-answer {
+  margin-top: 14px;
+  padding: 16px;
+  background: rgba(76,175,80,0.05);
+  border-left: 4px solid var(--green);
+  font-size: 13px;
+  display: none;
+  line-height: 1.7;
+}
+.essay-answer.show { display: block; animation: panelIn 0.3s; }
+.essay-answer .ans-label {
+  color: var(--green);
+  font-weight: 900;
+  margin-bottom: 8px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.essay-answer p { margin-bottom: 8px; }
+.essay-answer .fml {
+  background: var(--bg-black);
+  padding: 8px 14px;
+  border-left: 3px solid var(--hazard);
+  font-family: 'Consolas', monospace;
+  font-size: 13px;
+  margin: 8px 0;
+  color: var(--hazard);
+}
+
+/* ========== FOOTER ========== */
+footer {
+  text-align: center;
+  padding: 30px 20px;
+  background: var(--bg-dark);
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-top: 40px;
+  border-top: 4px solid var(--hazard);
+  letter-spacing: 1px;
+  position: relative;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  top: -8px; left: 0; right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(45deg,
+    var(--hazard) 0, var(--hazard) 12px,
+    var(--bg-black) 12px, var(--bg-black) 24px);
+}
+footer .f-teacher {
+  color: var(--hazard);
+  font-weight: 900;
+  font-size: 12px;
+  margin-top: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@media(max-width: 600px) {
+  header { padding: 30px 12px 25px; }
+  .main-lab { padding: 18px 12px; }
+  .nav-btn { padding: 7px 10px; font-size: 9.5px; }
+  .lab-toolbar h2 { font-size: 13px; }
+  .control-panel { padding: 14px; }
+  .q-card { padding: 14px; }
+  .gear-deco { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="gear-deco g1">⚙</div>
+  <div class="gear-deco g2">⚙</div>
+  <div class="gear-deco g3">⚙</div>
+  <div class="gear-deco g4">⚙</div>
+  <div class="header-inner">
+    <div class="school-line">🏫 TRƯỜNG THCS TÂN AN HỘI</div>
+    <h1>⚙ LAB CƠ KHÍ — KHTN 8</h1>
+    <div class="header-sub">Chương IV: Tác dụng làm quay của lực</div>
+    <div class="teacher-plate">
+      <span>👨‍🏫</span>
+      <span>GV: Trần Phương Đông</span>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-box"><div class="num">5</div><div class="lbl">Thí nghiệm</div></div>
+  <div class="stat-box"><div class="num">25</div><div class="lbl">Quiz</div></div>
+  <div class="stat-box"><div class="num">6</div><div class="lbl">Tự luận</div></div>
+  <div class="stat-box"><div class="num" id="progress-pct">0%</div><div class="lbl">Tiến độ</div></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <button class="nav-btn active" data-target="dashboard" onclick="goTo('dashboard', this)">▣ HOME</button>
+  <button class="nav-btn" data-target="lab1" onclick="goTo('lab1', this)">⚖ ĐÒN BẨY</button>
+  <button class="nav-btn" data-target="lab2" onclick="goTo('lab2', this)">⚙ RÒNG RỌC CỐ ĐỊNH</button>
+  <button class="nav-btn" data-target="lab3" onclick="goTo('lab3', this)">⚙ RÒNG RỌC ĐỘNG</button>
+  <button class="nav-btn" data-target="lab4" onclick="goTo('lab4', this)">△ MẶT PHẲNG NGHIÊNG</button>
+  <button class="nav-btn" data-target="lab5" onclick="goTo('lab5', this)">🔧 MOMENT LỰC</button>
+  <button class="nav-btn" data-target="quiz" onclick="goTo('quiz', this)">▤ QUIZ</button>
+  <button class="nav-btn" data-target="essay" onclick="goTo('essay', this)">✎ TỰ LUẬN</button>
+</nav>
+
+<main class="main-lab">
+
+  <!-- ========== DASHBOARD ========== -->
+  <section class="lab-panel active" id="dashboard">
+    <div class="dash-hero">
+      <h2>Chọn Thí Nghiệm</h2>
+      <p>5 thí nghiệm mô phỏng — Chương IV: Tác dụng làm quay của lực (KHTN 8)</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" onclick="goTo('lab1', document.querySelector('[data-target=lab1]'))">
+        <span class="dash-icon">⚖</span>
+        <h3>1. Đòn bẩy</h3>
+        <p>Bập bênh — đẩy một bên xuống, bên kia bẩy lên. Khám phá M = F × d</p>
+        <span class="enter-tag">► START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab2', document.querySelector('[data-target=lab2]'))">
+        <span class="dash-icon">⚙</span>
+        <h3>2. Ròng rọc cố định</h3>
+        <p>Đổi hướng lực kéo — không được lợi về lực nhưng được lợi về hướng</p>
+        <span class="enter-tag">► START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab3', document.querySelector('[data-target=lab3]'))">
+        <span class="dash-icon">⚙</span>
+        <h3>3. Ròng rọc động</h3>
+        <p>Lợi 2 lần về lực nhưng thiệt 2 lần về đường đi</p>
+        <span class="enter-tag">► START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab4', document.querySelector('[data-target=lab4]'))">
+        <span class="dash-icon">△</span>
+        <h3>4. Mặt phẳng nghiêng</h3>
+        <p>Đẩy vật lên dốc — dốc càng thoải càng nhẹ nhàng</p>
+        <span class="enter-tag">► START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab5', document.querySelector('[data-target=lab5]'))">
+        <span class="dash-icon">🔧</span>
+        <h3>5. Moment lực</h3>
+        <p>Dùng cờ lê vặn bu lông — tay đòn càng dài, lực càng nhỏ</p>
+        <span class="enter-tag">► START</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LAB 1: ĐÒN BẨY (MAIN) ========== -->
+  <section class="lab-panel" id="lab1">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">◄ HOME</button>
+      <h2>⚖ LAB 01: ĐÒN BẨY</h2>
+      <span class="lab-tag">SN 01</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c1" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN ĐÒN BẨY</div>
+        <div class="slider-row">
+          <label>Vị trí điểm tựa <span id="l1-pivot-val">50%</span></label>
+          <input type="range" id="l1-pivot" min="20" max="80" step="1" value="50" oninput="updateLab1()">
+        </div>
+        <div class="slider-row">
+          <label>Vật nặng F₁ <span id="l1-load-val">200 N</span></label>
+          <input type="range" id="l1-load" min="50" max="500" step="10" value="200" oninput="updateLab1()">
+        </div>
+        <div class="slider-row">
+          <label>Vị trí đặt vật (bên trái) <span id="l1-loadpos-val">15%</span></label>
+          <input type="range" id="l1-loadpos" min="0" max="45" step="1" value="15" oninput="updateLab1()">
+        </div>
+        <div class="slider-row">
+          <label>Lực đẩy F₂ (bên phải) <span id="l1-force-val">100 N</span></label>
+          <input type="range" id="l1-force" min="20" max="500" step="10" value="100" oninput="updateLab1()">
+        </div>
+        <div class="slider-row">
+          <label>Vị trí đẩy (bên phải) <span id="l1-forcepos-val">85%</span></label>
+          <input type="range" id="l1-forcepos" min="55" max="100" step="1" value="85" oninput="updateLab1()">
+        </div>
+        <button class="btn-mech btn-yellow" onclick="autoBalance1()">⚖ TỰ ĐỘNG CÂN BẰNG</button>
+        <button class="btn-mech btn-gray" onclick="resetLab1()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Cánh tay đòn d₁</span><span class="hud-value" id="l1-d1">1.75 m</span></div>
+          <div class="hud-row"><span class="hud-label">Cánh tay đòn d₂</span><span class="hud-value" id="l1-d2">1.75 m</span></div>
+          <div class="hud-row"><span class="hud-label">Moment M₁ = F₁·d₁</span><span class="hud-value" id="l1-m1">350 N·m</span></div>
+          <div class="hud-row"><span class="hud-label">Moment M₂ = F₂·d₂</span><span class="hud-value" id="l1-m2">175 N·m</span></div>
+          <div class="hud-row"><span class="hud-label">Chênh lệch</span><span class="hud-value" id="l1-diff">+175</span></div>
+        </div>
+        <div class="status-banner warn" id="l1-status">
+          ⚠ M₁ > M₂ → Bên TRÁI đi xuống, bên PHẢI bẩy LÊN
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT ĐÒN BẨY</h3>
+      <p><b>Moment lực</b> là đại lượng đặc trưng cho tác dụng làm quay của lực:</p>
+      <div class="formula-mech">M = F · d</div>
+      <p>Trong đó: <b>F</b> là lực (N), <b>d</b> là cánh tay đòn (khoảng cách từ điểm tựa đến giá của lực, đơn vị m).</p>
+      <p><b>Điều kiện cân bằng đòn bẩy:</b></p>
+      <div class="formula-mech">F₁ · d₁ = F₂ · d₂</div>
+      <p><b>Nguyên lý hoạt động:</b></p>
+      <ul>
+        <li>Khi <b>M₁ &gt; M₂</b> (moment bên trái lớn hơn): bên TRÁI đi XUỐNG, bên PHẢI bẩy LÊN ⬆</li>
+        <li>Khi <b>M₂ &gt; M₁</b> (moment bên phải lớn hơn): bên PHẢI đi XUỐNG, bên TRÁI bẩy LÊN ⬆</li>
+        <li>Khi <b>M₁ = M₂</b>: đòn bẩy cân bằng (nằm ngang) ⚖</li>
+      </ul>
+      <p><b>Ứng dụng thực tế:</b> Bập bênh, kéo cắt, xe cút kít, mái chèo, cần câu...</p>
+    </div>
+  </section>
+
+  <!-- ========== LAB 2: RÒNG RỌC CỐ ĐỊNH ========== -->
+  <section class="lab-panel" id="lab2">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">◄ HOME</button>
+      <h2>⚙ LAB 02: RÒNG RỌC CỐ ĐỊNH</h2>
+      <span class="lab-tag">SN 02</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c2" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Trọng lượng vật <span id="l2-w-val">300 N</span></label>
+          <input type="range" id="l2-w" min="50" max="800" step="10" value="300" oninput="updateLab2()">
+        </div>
+        <div class="slider-row">
+          <label>Lực kéo <span id="l2-f-val">300 N</span></label>
+          <input type="range" id="l2-f" min="50" max="800" step="10" value="300" oninput="updateLab2()">
+        </div>
+        <button class="btn-mech btn-yellow" onclick="pullLab2()">▶ KÉO DÂY</button>
+        <button class="btn-mech btn-gray" onclick="resetLab2()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Trọng lượng P</span><span class="hud-value" id="l2-p-out">300 N</span></div>
+          <div class="hud-row"><span class="hud-label">Lực kéo F</span><span class="hud-value" id="l2-f-out">300 N</span></div>
+          <div class="hud-row"><span class="hud-label">Vật di chuyển</span><span class="hud-value" id="l2-move">0 cm</span></div>
+          <div class="hud-row"><span class="hud-label">Dây kéo</span><span class="hud-value" id="l2-rope">0 cm</span></div>
+        </div>
+        <div class="status-banner info" id="l2-status">
+          ⚙ Kéo dây xuống → vật đi lên cùng quãng đường. Không lợi về lực!
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Ròng rọc cố định</b> là ròng rọc có trục quay cố định.</p>
+      <ul>
+        <li><b>Không được lợi về lực:</b> F = P</li>
+        <li><b>Không được lợi về đường đi:</b> s_kéo = s_vật</li>
+        <li><b>Chỉ đổi hướng lực kéo:</b> kéo xuống → vật đi lên</li>
+      </ul>
+      <p><b>Ứng dụng:</b> Ròng rọc kéo gạch ở công trình, ròng rọc kéo cờ, ròng rọc giếng nước.</p>
+    </div>
+  </section>
+
+  <!-- ========== LAB 3: RÒNG RỌC ĐỘNG ========== -->
+  <section class="lab-panel" id="lab3">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">◄ HOME</button>
+      <h2>⚙ LAB 03: RÒNG RỌC ĐỘNG</h2>
+      <span class="lab-tag">SN 03</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c3" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Trọng lượng vật <span id="l3-w-val">400 N</span></label>
+          <input type="range" id="l3-w" min="50" max="800" step="10" value="400" oninput="updateLab3()">
+        </div>
+        <button class="btn-mech btn-yellow" onclick="pullLab3()">▶ KÉO DÂY</button>
+        <button class="btn-mech btn-gray" onclick="resetLab3()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Trọng lượng P</span><span class="hud-value" id="l3-p-out">400 N</span></div>
+          <div class="hud-row"><span class="hud-label">Lực kéo F = P/2</span><span class="hud-value" id="l3-f-out">200 N</span></div>
+          <div class="hud-row"><span class="hud-label">Vật đi lên</span><span class="hud-value" id="l3-move">0 cm</span></div>
+          <div class="hud-row"><span class="hud-label">Dây kéo</span><span class="hud-value" id="l3-rope">0 cm</span></div>
+          <div class="hud-row"><span class="hud-label">Lợi về lực</span><span class="hud-value" id="l3-adv">2 lần</span></div>
+        </div>
+        <div class="status-banner success" id="l3-status">
+          ✓ Ròng rọc động: Lợi 2 lần về lực (F = P/2) nhưng thiệt 2 lần về đường đi
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Ròng rọc động</b> là ròng rọc có trục quay chuyển động cùng vật.</p>
+      <ul>
+        <li><b>Lợi 2 lần về lực:</b> F = P/2</li>
+        <li><b>Thiệt 2 lần về đường đi:</b> s_kéo = 2 × s_vật</li>
+        <li>Không đổi hướng lực kéo (vẫn kéo lên)</li>
+      </ul>
+      <p><b>Ứng dụng:</b> Kết hợp với ròng rọc cố định thành palăng (pa-lăng) để vừa lợi về lực vừa đổi hướng.</p>
+    </div>
+  </section>
+
+  <!-- ========== LAB 4: MẶT PHẲNG NGHIÊNG ========== -->
+  <section class="lab-panel" id="lab4">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">◄ HOME</button>
+      <h2>△ LAB 04: MẶT PHẲNG NGHIÊNG</h2>
+      <span class="lab-tag">SN 04</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c4" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Trọng lượng vật <span id="l4-w-val">500 N</span></label>
+          <input type="range" id="l4-w" min="100" max="1000" step="50" value="500" oninput="updateLab4()">
+        </div>
+        <div class="slider-row">
+          <label>Góc nghiêng α <span id="l4-a-val">30°</span></label>
+          <input type="range" id="l4-a" min="10" max="60" step="5" value="30" oninput="updateLab4()">
+        </div>
+        <button class="btn-mech btn-yellow" onclick="pushLab4()">▶ ĐẨY VẬT LÊN</button>
+        <button class="btn-mech btn-gray" onclick="resetLab4()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Trọng lượng P</span><span class="hud-value" id="l4-p-out">500 N</span></div>
+          <div class="hud-row"><span class="hud-label">Góc α</span><span class="hud-value" id="l4-a-out">30°</span></div>
+          <div class="hud-row"><span class="hud-label">Lực đẩy F</span><span class="hud-value" id="l4-f-out">250 N</span></div>
+          <div class="hud-row"><span class="hud-label">Chiều dài dốc</span><span class="hud-value" id="l4-len">2.00 m</span></div>
+          <div class="hud-row"><span class="hud-label">Chiều cao</span><span class="hud-value" id="l4-h">1.00 m</span></div>
+        </div>
+        <div class="status-banner info" id="l4-status">
+          ⚙ Mặt phẳng nghiêng: Được lợi về lực nhưng thiệt về đường đi
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Mặt phẳng nghiêng</b> là một mặt phẳng được đặt nghiêng so với mặt nằm ngang.</p>
+      <div class="formula-mech">F = P · sin(α) = P · h/l</div>
+      <p>Trong đó: <b>h</b> là chiều cao, <b>l</b> là chiều dài mặt phẳng nghiêng.</p>
+      <p><b>Nhận xét:</b></p>
+      <ul>
+        <li>Góc nghiêng càng nhỏ → lực đẩy càng nhỏ (càng nhẹ)</li>
+        <li>Nhưng chiều dài đường đi càng lớn (thiệt đường đi)</li>
+        <li>Không được lợi về công (định luật về công)</li>
+      </ul>
+      <p><b>Ứng dụng:</b> Cầu dốc cho xe lên, đường dốc núi, cầu thang, mặt phẳng nghiêng để đẩy hàng lên xe tải.</p>
+    </div>
+  </section>
+
+  <!-- ========== LAB 5: MOMENT LỰC (WRENCH) ========== -->
+  <section class="lab-panel" id="lab5">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">◄ HOME</button>
+      <h2>🔧 LAB 05: MOMENT LỰC VỚI CỜ LÊ</h2>
+      <span class="lab-tag">SN 05</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c5" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Chiều dài cờ lê <span id="l5-l-val">0.30 m</span></label>
+          <input type="range" id="l5-l" min="10" max="60" step="1" value="30" oninput="updateLab5()">
+        </div>
+        <div class="slider-row">
+          <label>Lực tác dụng <span id="l5-f-val">100 N</span></label>
+          <input type="range" id="l5-f" min="20" max="300" step="10" value="100" oninput="updateLab5()">
+        </div>
+        <div class="slider-row">
+          <label>Lực cản của bu lông <span id="l5-load-val">20 N·m</span></label>
+          <input type="range" id="l5-load" min="5" max="50" step="1" value="20" oninput="updateLab5()">
+        </div>
+        <button class="btn-mech btn-yellow" onclick="twistLab5()">▶ VẶN BU LÔNG</button>
+        <button class="btn-mech btn-gray" onclick="resetLab5()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Chiều dài tay đòn d</span><span class="hud-value" id="l5-d-out">0.30 m</span></div>
+          <div class="hud-row"><span class="hud-label">Lực F</span><span class="hud-value" id="l5-f-out">100 N</span></div>
+          <div class="hud-row"><span class="hud-label">Moment M = F·d</span><span class="hud-value" id="l5-m-out">30 N·m</span></div>
+          <div class="hud-row"><span class="hud-label">Lực cản bu lông</span><span class="hud-value" id="l5-load-out">20 N·m</span></div>
+          <div class="hud-row"><span class="hud-label">Kết quả</span><span class="hud-value" id="l5-result">—</span></div>
+        </div>
+        <div class="status-banner info" id="l5-status">
+          ⚙ Tay đòn càng dài, moment càng lớn → vặn bu lông càng dễ
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Moment lực</b> đặc trưng cho tác dụng làm quay vật quanh một điểm hoặc trục:</p>
+      <div class="formula-mech">M = F · d</div>
+      <p>Trong đó: <b>M</b> là moment lực (N·m), <b>F</b> là lực (N), <b>d</b> là cánh tay đòn (m).</p>
+      <p><b>Nhận xét:</b></p>
+      <ul>
+        <li>Tay đòn d càng dài → moment M càng lớn</li>
+        <li>Muốn vặn bu lông chặt, dùng cờ lê dài hoặc tăng lực</li>
+        <li>Moment lực chỉ có tác dụng làm quay khi d ≠ 0</li>
+      </ul>
+      <p><b>Ứng dụng:</b> Cờ lê, tua vít, tay nắm cửa, vô lăng ô tô, cần gạt nước...</p>
+    </div>
+  </section>
+
+  <!-- ========== QUIZ ========== -->
+  <section class="lab-panel" id="quiz">
+    <div class="quiz-head">
+      <h2>Hệ Thống Quiz</h2>
+      <p style="color:var(--text-dim); font-size:11px; letter-spacing:1px;">25 câu hỏi — Chương IV: Tác dụng làm quay của lực</p>
+    </div>
+    <div class="quiz-stats">
+      <div class="q-stat"><div class="q-num" id="q-correct">0</div><div class="q-lbl">Đúng</div></div>
+      <div class="q-stat"><div class="q-num" id="q-wrong">0</div><div class="q-lbl">Sai</div></div>
+      <div class="q-stat"><div class="q-num" id="q-total">25</div><div class="q-lbl">Tổng</div></div>
+      <div class="q-stat"><div class="q-num" id="q-percent">0%</div><div class="q-lbl">Hoàn thành</div></div>
+    </div>
+    <div style="text-align:center; margin-bottom:20px;">
+      <button class="btn-mech btn-gray" onclick="resetQuiz()" style="width:auto; padding:10px 30px; display:inline-flex;">↺ LÀM LẠI</button>
+    </div>
+    <div class="quiz-list" id="quiz-list"></div>
+  </section>
+
+  <!-- ========== ESSAY ========== -->
+  <section class="lab-panel" id="essay">
+    <div class="quiz-head">
+      <h2>Câu Hỏi Tự Luận</h2>
+      <p style="color:var(--text-dim); font-size:11px; letter-spacing:1px;">Nhấn "XEM LỜI GIẢI" để đối chiếu</p>
+    </div>
+    <div style="text-align:center; margin-bottom:20px;">
+      <button class="essay-btn" onclick="toggleAllEssays(true)" style="margin-right:8px;">▸ HIỆN TẤT CẢ</button>
+      <button class="essay-btn" onclick="toggleAllEssays(false)">◂ ẨN TẤT CẢ</button>
+    </div>
+    <div class="essay-list" id="essay-list"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>⚙ LAB CƠ KHÍ KHTN 8 — Chương IV: Tác dụng làm quay của lực</p>
+  <p class="f-teacher">GV thực hiện: Trần Phương Đông — THCS Tân An Hội</p>
+</footer>
+
+<script>
+// ========== NAV ==========
+const PROGRESS = { labs: new Set(), quizCorrect: 0 };
+try {
+  const s = JSON.parse(localStorage.getItem('lab_khtn8_ch4') || '{}');
+  if (s.labs) PROGRESS.labs = new Set(s.labs);
+  if (s.quizCorrect) PROGRESS.quizCorrect = s.quizCorrect;
+} catch(e){}
+function saveProg() {
+  try { localStorage.setItem('lab_khtn8_ch4', JSON.stringify({ labs: [...PROGRESS.labs], quizCorrect: PROGRESS.quizCorrect })); } catch(e){}
+  updateProg();
+}
+function updateProg() {
+  const pct = Math.round((PROGRESS.labs.size / 5 * 50) + (PROGRESS.quizCorrect / 25 * 50));
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+function goTo(id, btn) {
+  document.querySelectorAll('.lab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else { const t = document.querySelector(`[data-target="${id}"]`); if (t) t.classList.add('active'); }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (id.startsWith('lab')) { PROGRESS.labs.add(id); saveProg(); }
+  setTimeout(() => {
+    if (id === 'lab1') drawLab1();
+    else if (id === 'lab2') drawLab2();
+    else if (id === 'lab3') drawLab3();
+    else if (id === 'lab4') drawLab4();
+    else if (id === 'lab5') drawLab5();
+    else if (id === 'quiz') renderQuiz();
+    else if (id === 'essay') renderEssay();
+  }, 50);
+}
+function goHome() { goTo('dashboard', document.querySelector('[data-target=dashboard]')); }
+
+// ========== UTILS ==========
+function clearCanvas(c) {
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#050a10';
+  ctx.fillRect(0, 0, c.width, c.height);
+  // Grid
+  ctx.strokeStyle = 'rgba(255,193,7,0.04)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < c.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+  }
+  for (let y = 0; y < c.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+  }
+  return ctx;
+}
+function drawHUDTitle(ctx, W, title, sub) {
+  ctx.fillStyle = 'rgba(255,193,7,0.08)';
+  ctx.fillRect(15, 12, W - 30, 50);
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(15, 12, W - 30, 50);
+  ctx.fillStyle = '#ffc107';
+  ctx.fillRect(15, 12, 18, 3);
+  ctx.fillRect(15, 12, 3, 18);
+  ctx.fillRect(W - 33, 59, 18, 3);
+  ctx.fillRect(W - 18, 44, 3, 18);
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, 28, 35);
+  ctx.fillStyle = 'rgba(236,239,241,0.7)';
+  ctx.font = '10px Consolas';
+  ctx.fillText(sub, 28, 52);
+}
+
+// ========== LAB 1: LEVER (CORRECT PHYSICS) ==========
+let lever = {
+  pivotPos: 0.5,    // 0-1, position of pivot along beam
+  load: 200,         // N, force load on left side
+  loadPos: 0.15,     // 0-1, position of load (left of pivot)
+  force: 100,        // N, applied force on right side
+  forcePos: 0.85,    // 0-1, position of force (right of pivot)
+  currentAngle: 0,   // current angle in radians
+  targetAngle: 0
+};
+
+// Beam dimensions in canvas
+const BEAM_START = 80;
+const BEAM_LEN = 560;
+const BEAM_Y = 300;
+const MAX_ANGLE = 0.32; // ~18 degrees max tilt
+
+function updateLab1() {
+  lever.pivotPos = +document.getElementById('l1-pivot').value / 100;
+  lever.load = +document.getElementById('l1-load').value;
+  lever.loadPos = +document.getElementById('l1-loadpos').value / 100;
+  lever.force = +document.getElementById('l1-force').value;
+  lever.forcePos = +document.getElementById('l1-forcepos').value / 100;
+
+  // Ensure loadPos < pivotPos < forcePos for first-class lever
+  // (user controls prevent this, but safety check)
+  if (lever.loadPos >= lever.pivotPos - 0.02) lever.loadPos = lever.pivotPos - 0.05;
+  if (lever.forcePos <= lever.pivotPos + 0.02) lever.forcePos = lever.pivotPos + 0.05;
+
+  // Update display values
+  document.getElementById('l1-pivot-val').textContent = Math.round(lever.pivotPos * 100) + '%';
+  document.getElementById('l1-load-val').textContent = lever.load + ' N';
+  document.getElementById('l1-loadpos-val').textContent = Math.round(lever.loadPos * 100) + '%';
+  document.getElementById('l1-force-val').textContent = lever.force + ' N';
+  document.getElementById('l1-forcepos-val').textContent = Math.round(lever.forcePos * 100) + '%';
+
+  // Calculate distances (in "meters" for display, canvas scale: 100px = 1m)
+  const d1 = Math.abs(lever.pivotPos - lever.loadPos) * BEAM_LEN / 100;
+  const d2 = Math.abs(lever.forcePos - lever.pivotPos) * BEAM_LEN / 100;
+
+  // Calculate moments
+  const M1 = lever.load * d1;
+  const M2 = lever.force * d2;
+
+  // Net moment: positive means force side (right) goes down
+  const netM = M2 - M1;
+
+  // Update HUD
+  document.getElementById('l1-d1').textContent = d1.toFixed(2) + ' m';
+  document.getElementById('l1-d2').textContent = d2.toFixed(2) + ' m';
+  document.getElementById('l1-m1').textContent = M1.toFixed(0) + ' N·m';
+  document.getElementById('l1-m2').textContent = M2.toFixed(0) + ' N·m';
+  document.getElementById('l1-diff').textContent = (netM > 0 ? '+' : '') + netM.toFixed(0);
+
+  // Determine target angle
+  const maxM = Math.max(M1, M2, 50);
+  lever.targetAngle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, netM / maxM * MAX_ANGLE));
+
+  // Status
+  const status = document.getElementById('l1-status');
+  if (Math.abs(netM) < Math.max(M1, M2) * 0.03) {
+    status.className = 'status-banner success';
+    status.textContent = '✓ CÂN BẰNG! M₁ = M₂ — Đòn bẩy nằm ngang';
+  } else if (netM > 0) {
+    status.className = 'status-banner warn';
+    status.textContent = `⚠ M₂ > M₁ (+${netM.toFixed(0)} N·m) → Bên PHẢI đi XUỐNG ⬇, bên TRÁI bẩy LÊN ⬆`;
+  } else {
+    status.className = 'status-banner danger';
+    status.textContent = `⚠ M₁ > M₂ (${netM.toFixed(0)} N·m) → Bên TRÁI đi XUỐNG ⬇, bên PHẢI bẩy LÊN ⬆`;
+  }
+
+  if (!animating1) animateLab1();
+}
+
+function autoBalance1() {
+  // Adjust force position to balance: F1*d1 = F2*d2 → d2 = F1*d1/F2
+  const d1 = Math.abs(lever.pivotPos - lever.loadPos);
+  const desiredD2 = (lever.load * d1) / lever.force;
+  let newForcePos = lever.pivotPos + desiredD2;
+  if (newForcePos > 1) newForcePos = 1;
+  if (newForcePos > lever.pivotPos + 0.02) {
+    document.getElementById('l1-forcepos').value = Math.round(newForcePos * 100);
+    updateLab1();
+  }
+}
+
+function resetLab1() {
+  document.getElementById('l1-pivot').value = 50;
+  document.getElementById('l1-load').value = 200;
+  document.getElementById('l1-loadpos').value = 15;
+  document.getElementById('l1-force').value = 100;
+  document.getElementById('l1-forcepos').value = 85;
+  updateLab1();
+}
+
+let animating1 = false;
+function animateLab1() {
+  animating1 = true;
+  const diff = lever.targetAngle - lever.currentAngle;
+  if (Math.abs(diff) > 0.001) {
+    lever.currentAngle += diff * 0.12;
+    drawLab1();
+    requestAnimationFrame(animateLab1);
+  } else {
+    lever.currentAngle = lever.targetAngle;
+    drawLab1();
+    animating1 = false;
+  }
+}
+
+function drawLab1() {
+  const c = document.getElementById('c1');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUDTitle(ctx, W, '⚖ LAB 01: ĐÒN BẨY', 'M = F · d');
+
+  const pivotX = BEAM_START + lever.pivotPos * BEAM_LEN;
+  const loadX = BEAM_START + lever.loadPos * BEAM_LEN;
+  const forceX = BEAM_START + lever.forcePos * BEAM_LEN;
+  const angle = lever.currentAngle;
+
+  // ============ GROUND / BASE ============
+  ctx.fillStyle = '#0d1520';
+  ctx.fillRect(0, 380, W, 100);
+  // Hazard stripe ground
+  ctx.fillStyle = 'rgba(255,193,7,0.15)';
+  for (let x = 0; x < W; x += 20) {
+    ctx.save();
+    ctx.translate(x, 380);
+    ctx.rotate(-Math.PI/4);
+    ctx.fillRect(0, 0, 10, 30);
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 380); ctx.lineTo(W, 380); ctx.stroke();
+
+  // ============ PIVOT (FULCRUM) ============
+  // Draw before beam so it's behind
+  ctx.save();
+  ctx.translate(pivotX, BEAM_Y);
+  // Fulcrum triangle
+  const fGrad = ctx.createLinearGradient(0, 0, 0, 80);
+  fGrad.addColorStop(0, '#607d8b');
+  fGrad.addColorStop(1, '#37474f');
+  ctx.fillStyle = fGrad;
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-30, 80);
+  ctx.lineTo(30, 80);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Base plate
+  ctx.fillStyle = '#455a64';
+  ctx.fillRect(-50, 78, 100, 12);
+  ctx.strokeStyle = '#ffc107';
+  ctx.strokeRect(-50, 78, 100, 12);
+  // Pivot bolt
+  ctx.fillStyle = '#ffc107';
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
+  // Bolt detail
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 3, Math.sin(a) * 3);
+    ctx.lineTo(Math.cos(a) * 6, Math.sin(a) * 6);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ============ BEAM (ROTATED) ============
+  ctx.save();
+  ctx.translate(pivotX, BEAM_Y);
+  ctx.rotate(angle);
+
+  // Beam shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(-(pivotX - BEAM_START), 12, BEAM_LEN, 6);
+
+  // Beam gradient (steel look)
+  const bGrad = ctx.createLinearGradient(0, -14, 0, 14);
+  bGrad.addColorStop(0, '#cfd8dc');
+  bGrad.addColorStop(0.4, '#90a4ae');
+  bGrad.addColorStop(0.6, '#607d8b');
+  bGrad.addColorStop(1, '#455a64');
+  ctx.fillStyle = bGrad;
+  const leftLen = pivotX - BEAM_START;
+  const rightLen = BEAM_START + BEAM_LEN - pivotX;
+  ctx.fillRect(-leftLen, -14, leftLen + rightLen, 28);
+
+  // Beam outline
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-leftLen, -14, leftLen + rightLen, 28);
+
+  // Beam shine
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(-leftLen, -12, leftLen + rightLen, 4);
+
+  // Tick marks
+  ctx.strokeStyle = 'rgba(255,193,7,0.6)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 10; i++) {
+    const x = -leftLen + (leftLen + rightLen) * i / 10;
+    ctx.beginPath();
+    ctx.moveTo(x, -14);
+    ctx.lineTo(x, -8);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  // ============ ROTATED POSITIONS of attach points ============
+  // Load box hangs vertically from beam at loadX
+  const loadRelX = loadX - pivotX;
+  const loadAttachX = pivotX + loadRelX * Math.cos(angle);
+  const loadAttachY = BEAM_Y + loadRelX * Math.sin(angle);
+
+  // Force arrow at forceX
+  const forceRelX = forceX - pivotX;
+  const forceAttachX = pivotX + forceRelX * Math.cos(angle);
+  const forceAttachY = BEAM_Y + forceRelX * Math.sin(angle);
+
+  // ============ LOAD BOX (vertical, hangs from beam) ============
+  const boxW = 60, boxH = 55;
+  const bx = loadAttachX - boxW / 2;
+  const by = loadAttachY + 2;
+
+  // Box shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(bx + 4, by + 4, boxW, boxH);
+
+  // Box body
+  const boxGrad = ctx.createLinearGradient(bx, by, bx, by + boxH);
+  boxGrad.addColorStop(0, '#8d6e63');
+  boxGrad.addColorStop(1, '#5d4037');
+  ctx.fillStyle = boxGrad;
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = '#3e2723';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, boxW, boxH);
+
+  // Crate lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(bx, by + boxH / 3); ctx.lineTo(bx + boxW, by + boxH / 3);
+  ctx.moveTo(bx, by + 2 * boxH / 3); ctx.lineTo(bx + boxW, by + 2 * boxH / 3);
+  ctx.stroke();
+
+  // Label
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('F₁', bx + boxW / 2, by + boxH / 2 + 4);
+  ctx.fillStyle = '#ffc107';
+  ctx.font = 'bold 11px Consolas';
+  ctx.fillText(lever.load + 'N', bx + boxW / 2, by + boxH + 15);
+
+  // Weight arrow (down from box)
+  ctx.fillStyle = '#f44336';
+  ctx.strokeStyle = '#f44336';
+  ctx.lineWidth = 3;
+  const waX = bx + boxW / 2;
+  const waY1 = by + boxH + 20;
+  const waY2 = by + boxH + 55;
+  ctx.beginPath();
+  ctx.moveTo(waX, waY1);
+  ctx.lineTo(waX, waY2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(waX, waY2 + 8);
+  ctx.lineTo(waX - 8, waY2 - 4);
+  ctx.lineTo(waX + 8, waY2 - 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // ============ FORCE ARROW (vertical, pushes down on beam) ============
+  // Force arrow points down towards beam
+  const faX = forceAttachX;
+  const faY1 = forceAttachY - 10;
+  const faY2 = forceAttachY - 80;
+
+  ctx.fillStyle = '#4caf50';
+  ctx.strokeStyle = '#4caf50';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(faX, faY2);
+  ctx.lineTo(faX, faY1 - 10);
+  ctx.stroke();
+  // Arrow head pointing DOWN
+  ctx.beginPath();
+  ctx.moveTo(faX, faY1);
+  ctx.lineTo(faX - 10, faY1 - 14);
+  ctx.lineTo(faX + 10, faY1 - 14);
+  ctx.closePath();
+  ctx.fill();
+
+  // Label
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('F₂', faX, faY2 - 28);
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 11px Consolas';
+  ctx.fillText(lever.force + 'N', faX, faY2 - 12);
+
+  // ============ DISTANCE INDICATORS (below beam, not rotated) ============
+  const distY = BEAM_Y + 130;
+
+  // Pivot vertical dashed line
+  ctx.strokeStyle = 'rgba(255,193,7,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(pivotX, BEAM_Y + 5);
+  ctx.lineTo(pivotX, distY + 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // d1 arrow (pivot to load)
+  ctx.strokeStyle = '#ff6f00';
+  ctx.fillStyle = '#ff6f00';
+  ctx.lineWidth = 2;
+  const d1Start = loadX;
+  const d1End = pivotX;
+  // line
+  ctx.beginPath();
+  ctx.moveTo(d1Start, distY);
+  ctx.lineTo(d1End, distY);
+  ctx.stroke();
+  // ends
+  ctx.beginPath();
+  ctx.moveTo(d1Start, distY - 6); ctx.lineTo(d1Start, distY + 6);
+  ctx.moveTo(d1End, distY - 6); ctx.lineTo(d1End, distY + 6);
+  ctx.stroke();
+  // arrow tips
+  ctx.beginPath();
+  ctx.moveTo(d1Start, distY);
+  ctx.lineTo(d1Start + 8, distY - 4);
+  ctx.lineTo(d1Start + 8, distY + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(d1End, distY);
+  ctx.lineTo(d1End - 8, distY - 4);
+  ctx.lineTo(d1End - 8, distY + 4);
+  ctx.closePath();
+  ctx.fill();
+  // label
+  ctx.fillStyle = '#ff6f00';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  const d1Val = Math.abs(lever.pivotPos - lever.loadPos) * BEAM_LEN / 100;
+  ctx.fillText('d₁ = ' + d1Val.toFixed(2) + 'm', (d1Start + d1End) / 2, distY - 10);
+
+  // d2 arrow (pivot to force)
+  ctx.strokeStyle = '#00e5ff';
+  ctx.fillStyle = '#00e5ff';
+  ctx.lineWidth = 2;
+  const d2Start = pivotX;
+  const d2End = forceX;
+  ctx.beginPath();
+  ctx.moveTo(d2Start, distY);
+  ctx.lineTo(d2End, distY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(d2Start, distY - 6); ctx.lineTo(d2Start, distY + 6);
+  ctx.moveTo(d2End, distY - 6); ctx.lineTo(d2End, distY + 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(d2Start, distY);
+  ctx.lineTo(d2Start + 8, distY - 4);
+  ctx.lineTo(d2Start + 8, distY + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(d2End, distY);
+  ctx.lineTo(d2End - 8, distY - 4);
+  ctx.lineTo(d2End - 8, distY + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  const d2Val = Math.abs(lever.forcePos - lever.pivotPos) * BEAM_LEN / 100;
+  ctx.fillText('d₂ = ' + d2Val.toFixed(2) + 'm', (d2Start + d2End) / 2, distY - 10);
+
+  // ============ MOMENT INDICATORS ============
+  // Show torque arrows (rotational direction)
+  const M1 = lever.load * d1Val;
+  const M2 = lever.force * d2Val;
+
+  // M1 (load) — CCW arrow on left side (near pivot)
+  drawMomentArrow(ctx, pivotX - 60, BEAM_Y - 80, 45, 'ccw', '#ff6f00', 'M₁=' + M1.toFixed(0) + 'N·m');
+  // M2 (force) — CW arrow on right side
+  drawMomentArrow(ctx, pivotX + 60, BEAM_Y - 80, 45, 'cw', '#00e5ff', 'M₂=' + M2.toFixed(0) + 'N·m');
+
+  // ============ BALANCE INDICATOR ============
+  const netM = M2 - M1;
+  const state = Math.abs(netM) < Math.max(M1, M2) * 0.03 ? 'BALANCED' : (netM > 0 ? 'RIGHT DOWN' : 'LEFT DOWN');
+  const stateColor = state === 'BALANCED' ? '#4caf50' : (netM > 0 ? '#00e5ff' : '#ff6f00');
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(W - 220, H - 100, 200, 75);
+  ctx.strokeStyle = stateColor;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 220, H - 100, 200, 75);
+  ctx.fillStyle = stateColor;
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('▸ TRẠNG THÁI', W - 120, H - 80);
+  ctx.font = 'bold 16px Consolas';
+  ctx.fillText(state === 'BALANCED' ? '⚖ CÂN BẰNG' : state === 'RIGHT DOWN' ? '↓ PHẢI XUỐNG' : '↓ TRÁI XUỐNG', W - 120, H - 58);
+  ctx.font = '10px Consolas';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText(state === 'BALANCED' ? 'M₁ = M₂' : state === 'RIGHT DOWN' ? 'M₂ > M₁' : 'M₁ > M₂', W - 120, H - 38);
+}
+
+function drawMomentArrow(ctx, x, y, radius, dir, color, label) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (dir === 'cw') {
+    // Clockwise arc
+    ctx.arc(x, y, radius, -Math.PI * 0.8, Math.PI * 0.5);
+    ctx.stroke();
+    // Arrow head
+    ctx.beginPath();
+    const endAngle = Math.PI * 0.5;
+    const ex = x + Math.cos(endAngle) * radius;
+    const ey = y + Math.sin(endAngle) * radius;
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 12, ey - 4);
+    ctx.lineTo(ex - 4, ey - 12);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Counterclockwise arc
+    ctx.arc(x, y, radius, -Math.PI * 0.2, -Math.PI * 1.5, true);
+    ctx.stroke();
+    ctx.beginPath();
+    const endAngle = -Math.PI * 1.5;
+    const ex = x + Math.cos(endAngle) * radius;
+    const ey = y + Math.sin(endAngle) * radius;
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex + 12, ey - 4);
+    ctx.lineTo(ex + 4, ey - 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = color;
+  ctx.font = 'bold 11px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x, y + radius + 22);
+  ctx.restore();
+}
+
+// ========== LAB 2: FIXED PULLEY ==========
+let lab2 = { w: 300, f: 300, ropePos: 0, animate: false };
+function updateLab2() {
+  lab2.w = +document.getElementById('l2-w').value;
+  lab2.f = +document.getElementById('l2-f').value;
+  document.getElementById('l2-w-val').textContent = lab2.w + ' N';
+  document.getElementById('l2-f-val').textContent = lab2.f + ' N';
+  document.getElementById('l2-p-out').textContent = lab2.w + ' N';
+  document.getElementById('l2-f-out').textContent = lab2.f + ' N';
+  const s = document.getElementById('l2-status');
+  if (Math.abs(lab2.f - lab2.w) < 10) {
+    s.className = 'status-banner success';
+    s.textContent = '✓ F = P → Có thể kéo vật lên đều';
+  } else if (lab2.f > lab2.w) {
+    s.className = 'status-banner info';
+    s.textContent = `⚙ F > P (${lab2.f} > ${lab2.w}) → Vật đi lên (kéo dư lực)`;
+  } else {
+    s.className = 'status-banner danger';
+    s.textContent = `⚠ F < P (${lab2.f} < ${lab2.w}) → Không kéo được vật!`;
+  }
+  drawLab2();
+}
+function pullLab2() {
+  if (lab2.f < lab2.w * 0.95) return;
+  lab2.animate = true;
+  animateLab2();
+}
+function animateLab2() {
+  if (!lab2.animate) return;
+  lab2.ropePos += 2;
+  if (lab2.ropePos > 100) lab2.ropePos = 100;
+  document.getElementById('l2-move').textContent = lab2.ropePos.toFixed(0) + ' cm';
+  document.getElementById('l2-rope').textContent = lab2.ropePos.toFixed(0) + ' cm';
+  drawLab2();
+  if (lab2.ropePos < 100) requestAnimationFrame(animateLab2);
+  else lab2.animate = false;
+}
+function resetLab2() {
+  lab2.ropePos = 0;
+  lab2.animate = false;
+  document.getElementById('l2-w').value = 300;
+  document.getElementById('l2-f').value = 300;
+  document.getElementById('l2-move').textContent = '0 cm';
+  document.getElementById('l2-rope').textContent = '0 cm';
+  updateLab2();
+}
+function drawLab2() {
+  const c = document.getElementById('c2');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUDTitle(ctx, W, '⚙ LAB 02: RÒNG RỌC CỐ ĐỊNH', 'F = P · Đổi hướng lực kéo');
+
+  // Ceiling
+  ctx.fillStyle = '#1a2432';
+  ctx.fillRect(0, 60, W, 40);
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 60, W, 40);
+  // Hazard stripes on ceiling
+  ctx.fillStyle = 'rgba(255,193,7,0.2)';
+  for (let x = 0; x < W; x += 20) {
+    ctx.save();
+    ctx.translate(x, 100);
+    ctx.rotate(-Math.PI/4);
+    ctx.fillRect(0, -8, 10, 8);
+    ctx.restore();
+  }
+
+  // Fixed bracket
+  const pulleyX = W / 2 - 100;
+  const pulleyY = 180;
+  // Bracket
+  ctx.strokeStyle = '#546e7a';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(pulleyX, 100);
+  ctx.lineTo(pulleyX, pulleyY - 40);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 40, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Pulley wheel
+  const pGrad = ctx.createRadialGradient(pulleyX - 10, pulleyY - 10, 5, pulleyX, pulleyY, 45);
+  pGrad.addColorStop(0, '#b0bec5');
+  pGrad.addColorStop(0.5, '#78909c');
+  pGrad.addColorStop(1, '#37474f');
+  ctx.fillStyle = pGrad;
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Pulley center
+  ctx.fillStyle = '#ffc107';
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Groove on pulley
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 38, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Rope (over pulley)
+  ctx.strokeStyle = '#c8a870';
+  ctx.lineWidth = 3;
+
+  // Left side: rope goes to load
+  const loadX = pulleyX - 45;
+  const loadY = pulleyY + 40 + (100 - lab2.ropePos) * 0.7;
+  ctx.beginPath();
+  ctx.moveTo(pulleyX - 45, pulleyY);
+  ctx.lineTo(loadX, loadY - 60);
+  ctx.stroke();
+
+  // Right side: rope goes to hand
+  const handX = pulleyX + 45;
+  const handY = pulleyY + 40 + lab2.ropePos * 0.7 + 60;
+  ctx.beginPath();
+  ctx.moveTo(pulleyX + 45, pulleyY);
+  ctx.lineTo(handX, handY);
+  ctx.stroke();
+
+  // Load (weight box)
+  const boxW = 90, boxH = 80;
+  const bx = loadX - boxW / 2;
+  const by = loadY - boxH;
+
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = '#3e2723';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, boxW, boxH);
+  // Crate lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(bx, by + boxH/2); ctx.lineTo(bx + boxW, by + boxH/2);
+  ctx.stroke();
+  // Label
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('P=' + lab2.w + 'N', bx + boxW / 2, by + boxH / 2 + 5);
+
+  // Hand (force arrow)
+  ctx.fillStyle = '#4caf50';
+  ctx.font = '20px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('✊', handX, handY + 10);
+  // Force arrow
+  ctx.strokeStyle = '#4caf50';
+  ctx.fillStyle = '#4caf50';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 30);
+  ctx.lineTo(handX, handY + 90);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 100);
+  ctx.lineTo(handX - 8, handY + 88);
+  ctx.lineTo(handX + 8, handY + 88);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 13px Consolas';
+  ctx.fillText('F=' + lab2.f + 'N', handX, handY + 125);
+
+  // Info panel
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(W - 260, 130, 240, 130);
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 260, 130, 240, 130);
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('▸ RÒNG RỌC CỐ ĐỊNH', W - 245, 155);
+  ctx.fillStyle = '#fff';
+  ctx.font = '12px Consolas';
+  ctx.fillText('• Không lợi về lực: F = P', W - 245, 180);
+  ctx.fillText('• Không lợi về đường đi', W - 245, 200);
+  ctx.fillText('• Đổi hướng lực kéo', W - 245, 220);
+  ctx.fillStyle = '#4caf50';
+  ctx.fillText('✓ Kéo xuống → vật lên', W - 245, 245);
+}
+
+// ========== LAB 3: MOVABLE PULLEY ==========
+let lab3 = { w: 400, ropePos: 0, animate: false };
+function updateLab3() {
+  lab3.w = +document.getElementById('l3-w').value;
+  document.getElementById('l3-w-val').textContent = lab3.w + ' N';
+  document.getElementById('l3-p-out').textContent = lab3.w + ' N';
+  document.getElementById('l3-f-out').textContent = (lab3.w / 2) + ' N';
+  drawLab3();
+}
+function pullLab3() {
+  lab3.animate = true;
+  animateLab3();
+}
+function animateLab3() {
+  if (!lab3.animate) return;
+  lab3.ropePos += 2;
+  if (lab3.ropePos > 100) lab3.ropePos = 100;
+  document.getElementById('l3-move').textContent = (lab3.ropePos / 2).toFixed(0) + ' cm';
+  document.getElementById('l3-rope').textContent = lab3.ropePos.toFixed(0) + ' cm';
+  drawLab3();
+  if (lab3.ropePos < 100) requestAnimationFrame(animateLab3);
+  else lab3.animate = false;
+}
+function resetLab3() {
+  lab3.ropePos = 0;
+  lab3.animate = false;
+  document.getElementById('l3-w').value = 400;
+  document.getElementById('l3-move').textContent = '0 cm';
+  document.getElementById('l3-rope').textContent = '0 cm';
+  updateLab3();
+}
+function drawLab3() {
+  const c = document.getElementById('c3');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUDTitle(ctx, W, '⚙ LAB 03: RÒNG RỌC ĐỘNG', 'F = P/2 · Lợi 2 lần về lực');
+
+  // Ceiling
+  ctx.fillStyle = '#1a2432';
+  ctx.fillRect(0, 60, W, 40);
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 60, W, 40);
+  ctx.fillStyle = 'rgba(255,193,7,0.2)';
+  for (let x = 0; x < W; x += 20) {
+    ctx.save();
+    ctx.translate(x, 100);
+    ctx.rotate(-Math.PI/4);
+    ctx.fillRect(0, -8, 10, 8);
+    ctx.restore();
+  }
+
+  // Movable pulley position (moves up with rope)
+  const pulleyX = W / 2;
+  const pulleyY = 300 - lab3.ropePos * 1.2;
+  const pulleyR = 40;
+
+  // Load box attached below pulley
+  const boxW = 90, boxH = 70;
+  const bx = pulleyX - boxW / 2;
+  const by = pulleyY + pulleyR + 15;
+
+  // Draw load
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = '#3e2723';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(bx, by + boxH/2); ctx.lineTo(bx + boxW, by + boxH/2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('P=' + lab3.w + 'N', bx + boxW/2, by + boxH/2 + 5);
+
+  // Rope goes: fixed anchor → over movable pulley → up to hand
+  // Fixed anchor point (right side)
+  const anchorX = W - 200;
+  const anchorY = 100;
+
+  // Right rope (from anchor to pulley)
+  ctx.strokeStyle = '#c8a870';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(anchorX, anchorY);
+  ctx.lineTo(pulleyX + pulleyR, pulleyY);
+  ctx.stroke();
+
+  // Left rope (from pulley up to hand)
+  const handX = W / 2 - 150;
+  const handY = 100 + lab3.ropePos * 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pulleyX - pulleyR, pulleyY);
+  ctx.lineTo(handX, handY);
+  ctx.stroke();
+
+  // Rope over pulley arc
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, pulleyR, Math.PI, 0);
+  ctx.stroke();
+
+  // Pulley wheel
+  const pGrad = ctx.createRadialGradient(pulleyX - 8, pulleyY - 8, 5, pulleyX, pulleyY, pulleyR + 5);
+  pGrad.addColorStop(0, '#b0bec5');
+  pGrad.addColorStop(0.5, '#78909c');
+  pGrad.addColorStop(1, '#37474f');
+  ctx.fillStyle = pGrad;
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, pulleyR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Center
+  ctx.fillStyle = '#ffc107';
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(pulleyX, pulleyY, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Anchor point
+  ctx.fillStyle = '#37474f';
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Hand pulling
+  ctx.fillStyle = '#4caf50';
+  ctx.font = '22px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('✊', handX, handY + 10);
+  // Force arrow
+  ctx.strokeStyle = '#4caf50';
+  ctx.fillStyle = '#4caf50';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 30);
+  ctx.lineTo(handX, handY + 80);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 90);
+  ctx.lineTo(handX - 8, handY + 78);
+  ctx.lineTo(handX + 8, handY + 78);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 13px Consolas';
+  ctx.fillText('F=' + (lab3.w/2) + 'N', handX, handY + 115);
+
+  // Info panel
+  ctx.fillStyle = 'rgba(76,175,80,0.15)';
+  ctx.fillRect(W - 260, 130, 240, 150);
+  ctx.strokeStyle = '#4caf50';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 260, 130, 240, 150);
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('▸ RÒNG RỌC ĐỘNG', W - 245, 155);
+  ctx.fillStyle = '#fff';
+  ctx.font = '12px Consolas';
+  ctx.fillText('• Lợi 2 lần về lực: F = P/2', W - 245, 180);
+  ctx.fillText('• Thiệt 2 lần về đường đi', W - 245, 200);
+  ctx.fillText('• s_kéo = 2 × s_vật', W - 245, 220);
+  ctx.fillStyle = '#4caf50';
+  ctx.fillText('✓ Vật đi 50cm, kéo 100cm', W - 245, 250);
+}
+
+// ========== LAB 4: INCLINED PLANE ==========
+let lab4 = { w: 500, angle: 30, pos: 0, animate: false };
+function updateLab4() {
+  lab4.w = +document.getElementById('l4-w').value;
+  lab4.angle = +document.getElementById('l4-a').value;
+  document.getElementById('l4-w-val').textContent = lab4.w + ' N';
+  document.getElementById('l4-a-val').textContent = lab4.angle + '°';
+  document.getElementById('l4-p-out').textContent = lab4.w + ' N';
+  document.getElementById('l4-a-out').textContent = lab4.angle + '°';
+  const rad = lab4.angle * Math.PI / 180;
+  const F = lab4.w * Math.sin(rad);
+  document.getElementById('l4-f-out').textContent = F.toFixed(0) + ' N';
+  const h = 100; // display height
+  const len = h / Math.sin(rad);
+  document.getElementById('l4-len').textContent = (len / 50).toFixed(2) + ' m';
+  document.getElementById('l4-h').textContent = (h / 50).toFixed(2) + ' m';
+  document.getElementById('l4-status').className = 'status-banner info';
+  document.getElementById('l4-status').textContent = `⚙ F = P·sin(α) = ${lab4.w}×sin(${lab4.angle}°) = ${F.toFixed(0)} N`;
+  drawLab4();
+}
+function pushLab4() {
+  lab4.animate = true;
+  lab4.pos = 0;
+  animateLab4();
+}
+function animateLab4() {
+  if (!lab4.animate) return;
+  lab4.pos += 0.01;
+  if (lab4.pos > 1) { lab4.pos = 1; lab4.animate = false; }
+  drawLab4();
+  if (lab4.animate) requestAnimationFrame(animateLab4);
+}
+function resetLab4() {
+  lab4.pos = 0;
+  lab4.animate = false;
+  document.getElementById('l4-w').value = 500;
+  document.getElementById('l4-a').value = 30;
+  updateLab4();
+}
+function drawLab4() {
+  const c = document.getElementById('c4');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUDTitle(ctx, W, '△ LAB 04: MẶT PHẲNG NGHIÊNG', 'F = P · sin(α)');
+
+  const rad = lab4.angle * Math.PI / 180;
+  const baseX = 100, baseY = 400;
+  const height = 200;
+  const length = height / Math.tan(rad);
+  const topX = baseX + length;
+
+  // Draw right-angle triangle (incline)
+  // Ground
+  ctx.fillStyle = '#0d1520';
+  ctx.fillRect(0, baseY, W, H - baseY);
+
+  // Incline surface
+  const inGrad = ctx.createLinearGradient(baseX, baseY, topX, baseY - height);
+  inGrad.addColorStop(0, '#546e7a');
+  inGrad.addColorStop(1, '#37474f');
+  ctx.fillStyle = inGrad;
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.lineTo(topX, baseY - height);
+  ctx.lineTo(topX, baseY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#ffc107';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Hazard stripes on incline
+  for (let i = 0; i < 10; i++) {
+    const t = i / 10;
+    const x1 = baseX + length * t;
+    const y1 = baseY - height * t;
+    const x2 = x1 + Math.cos(rad) * 15;
+    const y2 = y1 - Math.sin(rad) * 15;
+    ctx.strokeStyle = 'rgba(255,193,7,0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  // Angle arc
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(baseX, baseY, 50, -rad, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('α=' + lab4.angle + '°', baseX + 55, baseY - 10);
+
+  // Height indicator
+  ctx.strokeStyle = '#ff6f00';
+  ctx.fillStyle = '#ff6f00';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(topX, baseY - height);
+  ctx.lineTo(topX, baseY);
+  ctx.stroke();
+  ctx.fillText('h', topX + 15, baseY - height / 2);
+
+  // Length along incline
+  const midX = baseX + length / 2 + Math.cos(rad) * 20;
+  const midY = baseY - height / 2 + Math.sin(rad) * 20;
+  ctx.fillStyle = '#00e5ff';
+  ctx.fillText('l', midX + 20, midY);
+
+  // Object (box on incline, moves up)
+  const t = 0.15 + lab4.pos * 0.7;
+  const objX = baseX + length * t;
+  const objY = baseY - height * t;
+  const boxSize = 50;
+
+  // Save context and rotate for object
+  ctx.save();
+  ctx.translate(objX, objY);
+  ctx.rotate(-rad);
+
+  // Box body
+  const boxGrad = ctx.createLinearGradient(-boxSize/2, -boxSize, -boxSize/2, 0);
+  boxGrad.addColorStop(0, '#8d6e63');
+  boxGrad.addColorStop(1, '#5d4037');
+  ctx.fillStyle = boxGrad;
+  ctx.fillRect(-boxSize / 2, -boxSize, boxSize, boxSize);
+  ctx.strokeStyle = '#3e2723';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-boxSize / 2, -boxSize, boxSize, boxSize);
+  // Crate marks
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-boxSize/2, -boxSize/2); ctx.lineTo(boxSize/2, -boxSize/2);
+  ctx.moveTo(0, -boxSize); ctx.lineTo(0, 0);
+  ctx.stroke();
+  // Label
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('P=' + lab4.w + 'N', 0, -boxSize/2 + 4);
+
+  ctx.restore();
+
+  // Force arrow (parallel to incline, pushing up)
+  const arrowLen = 70;
+  ctx.strokeStyle = '#4caf50';
+  ctx.fillStyle = '#4caf50';
+  ctx.lineWidth = 3;
+  const arrowStartX = objX + Math.cos(rad) * 40;
+  const arrowStartY = objY - Math.sin(rad) * 40 - boxSize / 2 * Math.cos(rad);
+  const arrowEndX = arrowStartX + Math.cos(rad) * arrowLen;
+  const arrowEndY = arrowStartY - Math.sin(rad) * arrowLen;
+  ctx.beginPath();
+  ctx.moveTo(arrowStartX, arrowStartY);
+  ctx.lineTo(arrowEndX, arrowEndY);
+  ctx.stroke();
+  // Arrow head
+  const angle = Math.atan2(-Math.sin(rad), Math.cos(rad));
+  ctx.beginPath();
+  ctx.moveTo(arrowEndX, arrowEndY);
+  ctx.lineTo(arrowEndX - Math.cos(angle - 0.4) * 12, arrowEndY - Math.sin(angle - 0.4) * 12);
+  ctx.lineTo(arrowEndX - Math.cos(angle + 0.4) * 12, arrowEndY - Math.sin(angle + 0.4) * 12);
+  ctx.closePath();
+  ctx.fill();
+  // Force label
+  const F = lab4.w * Math.sin(rad);
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('F=' + F.toFixed(0) + 'N', arrowEndX + Math.cos(rad) * 20, arrowEndY - Math.sin(rad) * 20 - 10);
+
+  // Info panel
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(W - 240, 100, 220, 130);
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 240, 100, 220, 130);
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('▸ MẶT PHẲNG NGHIÊNG', W - 225, 125);
+  ctx.fillStyle = '#fff';
+  ctx.font = '11px Consolas';
+  ctx.fillText('• Góc càng nhỏ → F càng nhỏ', W - 225, 150);
+  ctx.fillText('• Nhưng đường đi càng dài', W - 225, 170);
+  ctx.fillText('• Không lợi về công', W - 225, 190);
+  ctx.fillStyle = '#4caf50';
+  ctx.fillText('✓ Dốc thoải dễ đẩy hơn', W - 225, 215);
+}
+
+// ========== LAB 5: WRENCH MOMENT ==========
+let lab5 = { l: 30, f: 100, load: 20, rotate: 0, animate: false };
+function updateLab5() {
+  lab5.l = +document.getElementById('l5-l').value / 100;
+  lab5.f = +document.getElementById('l5-f').value;
+  lab5.load = +document.getElementById('l5-load').value;
+  const M = lab5.f * lab5.l;
+  document.getElementById('l5-l-val').textContent = lab5.l.toFixed(2) + ' m';
+  document.getElementById('l5-f-val').textContent = lab5.f + ' N';
+  document.getElementById('l5-load-val').textContent = lab5.load + ' N·m';
+  document.getElementById('l5-d-out').textContent = lab5.l.toFixed(2) + ' m';
+  document.getElementById('l5-f-out').textContent = lab5.f + ' N';
+  document.getElementById('l5-m-out').textContent = M.toFixed(1) + ' N·m';
+  document.getElementById('l5-load-out').textContent = lab5.load + ' N·m';
+  let result, statusClass;
+  if (M > lab5.load) {
+    result = '✓ VẶN ĐƯỢC';
+    statusClass = 'success';
+  } else if (M === lab5.load) {
+    result = '⚖ VỪA ĐỦ';
+    statusClass = 'warn';
+  } else {
+    result = '✗ KHÔNG VẶN ĐƯỢC';
+    statusClass = 'danger';
+  }
+  document.getElementById('l5-result').textContent = result;
+  const s = document.getElementById('l5-status');
+  s.className = 'status-banner ' + statusClass;
+  s.textContent = `${result} — M = ${M.toFixed(1)} N·m ${M > lab5.load ? '>' : M < lab5.load ? '<' : '='} Lực cản ${lab5.load} N·m`;
+  drawLab5();
+}
+function twistLab5() {
+  if (lab5.f * lab5.l < lab5.load) return;
+  lab5.animate = true;
+  lab5.rotate = 0;
+  animateLab5();
+}
+function animateLab5() {
+  if (!lab5.animate) return;
+  lab5.rotate += 0.05;
+  drawLab5();
+  if (lab5.rotate < Math.PI) {
+    requestAnimationFrame(animateLab5);
+  } else {
+    lab5.animate = false;
+    lab5.rotate = 0;
+  }
+}
+function resetLab5() {
+  lab5 = { l: 0.30, f: 100, load: 20, rotate: 0, animate: false };
+  document.getElementById('l5-l').value = 30;
+  document.getElementById('l5-f').value = 100;
+  document.getElementById('l5-load').value = 20;
+  updateLab5();
+}
+function drawLab5() {
+  const c = document.getElementById('c5');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUDTitle(ctx, W, '🔧 LAB 05: MOMENT LỰC VỚI CỜ LÊ', 'M = F · d');
+
+  const centerX = W / 2;
+  const centerY = H / 2 + 30;
+
+  // Bolt (fixed)
+  const boltR = 40;
+  const boltGrad = ctx.createRadialGradient(centerX - 10, centerY - 10, 5, centerX, centerY, boltR);
+  boltGrad.addColorStop(0, '#b0bec5');
+  boltGrad.addColorStop(0.5, '#78909c');
+  boltGrad.addColorStop(1, '#37474f');
+  ctx.fillStyle = boltGrad;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, boltR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Hex bolt (rotating)
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(lab5.rotate);
+  const hexGrad = ctx.createRadialGradient(-5, -5, 2, 0, 0, 30);
+  hexGrad.addColorStop(0, '#e0e0e0');
+  hexGrad.addColorStop(1, '#607d8b');
+  ctx.fillStyle = hexGrad;
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 - Math.PI / 6;
+    const x = Math.cos(a) * 28;
+    const y = Math.sin(a) * 28;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Center hole
+  ctx.fillStyle = '#263238';
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Wrench arm (rotates with bolt)
+  const armLength = lab5.l * 400; // scale: 1m = 400px
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(lab5.rotate);
+
+  // Wrench shaft
+  const shaftGrad = ctx.createLinearGradient(0, -10, 0, 10);
+  shaftGrad.addColorStop(0, '#cfd8dc');
+  shaftGrad.addColorStop(0.5, '#90a4ae');
+  shaftGrad.addColorStop(1, '#546e7a');
+  ctx.fillStyle = shaftGrad;
+  ctx.fillRect(0, -12, armLength, 24);
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, -12, armLength, 24);
+
+  // Shaft shine
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.fillRect(0, -10, armLength, 4);
+
+  // Wrench head at end
+  ctx.fillStyle = '#b0bec5';
+  ctx.beginPath();
+  ctx.arc(armLength, 0, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Wrench opening
+  ctx.fillStyle = '#050a10';
+  ctx.beginPath();
+  ctx.arc(armLength, 0, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Distance indicator (dashed line from center to end of wrench)
+  const endX = centerX + Math.cos(lab5.rotate) * armLength;
+  const endY = centerY + Math.sin(lab5.rotate) * armLength;
+
+  ctx.strokeStyle = '#ffc107';
+  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(centerX, centerY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // d label
+  const midX = (centerX + endX) / 2;
+  const midY = (centerY + endY) / 2 - 25;
+  ctx.fillStyle = '#ffc107';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('d = ' + lab5.l.toFixed(2) + ' m', midX, midY);
+
+  // Force arrow (perpendicular to wrench at end)
+  const forceAngle = lab5.rotate + Math.PI / 2;
+  const arrowLen = 70;
+  const arrowEndX = endX + Math.cos(forceAngle) * arrowLen;
+  const arrowEndY = endY + Math.sin(forceAngle) * arrowLen;
+
+  ctx.strokeStyle = '#4caf50';
+  ctx.fillStyle = '#4caf50';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(endX, endY);
+  ctx.lineTo(arrowEndX, arrowEndY);
+  ctx.stroke();
+  // Arrow head
+  ctx.beginPath();
+  ctx.moveTo(arrowEndX + Math.cos(forceAngle) * 10, arrowEndY + Math.sin(forceAngle) * 10);
+  ctx.lineTo(arrowEndX + Math.cos(forceAngle - 2.4) * 12, arrowEndY + Math.sin(forceAngle - 2.4) * 12);
+  ctx.lineTo(arrowEndX + Math.cos(forceAngle + 2.4) * 12, arrowEndY + Math.sin(forceAngle + 2.4) * 12);
+  ctx.closePath();
+  ctx.fill();
+
+  // F label
+  ctx.fillStyle = '#4caf50';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('F=' + lab5.f + 'N', arrowEndX + Math.cos(forceAngle) * 25, arrowEndY + Math.sin(forceAngle) * 25);
+
+  // Moment arrow (circular)
+  const M = lab5.f * lab5.l;
+  const mvFactor = Math.min(M / 30, 1.5);
+  const armR = 100;
+  ctx.strokeStyle = M > lab5.load ? '#00ff88' : '#ff6f00';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, armR, -Math.PI * 0.8, Math.PI * 0.3);
+  ctx.stroke();
+  // Arrow head
+  const arrEnd = Math.PI * 0.3;
+  const ax = centerX + Math.cos(arrEnd) * armR;
+  const ay = centerY + Math.sin(arrEnd) * armR;
+  ctx.fillStyle = M > lab5.load ? '#00ff88' : '#ff6f00';
+  ctx.beginPath();
+  ctx.moveTo(ax + Math.cos(arrEnd + 1.57) * 10, ay + Math.sin(arrEnd + 1.57) * 10);
+  ctx.lineTo(ax + Math.cos(arrEnd - 1.57) * 6 - Math.cos(arrEnd) * 8, ay + Math.sin(arrEnd - 1.57) * 6 - Math.sin(arrEnd) * 8);
+  ctx.lineTo(ax + Math.cos(arrEnd - 1.57) * 6 - Math.cos(arrEnd) * 22, ay + Math.sin(arrEnd - 1.57) * 6 - Math.sin(arrEnd) * 22);
+  ctx.closePath();
+  ctx.fill();
+
+  // M label
+  ctx.fillStyle = M > lab5.load ? '#00ff88' : '#ff6f00';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('M = ' + M.toFixed(1) + ' N·m', centerX, centerY - armR - 10);
+
+  // Info panel
+  const infoClass = M > lab5.load ? '#00ff88' : M < lab5.load ? '#f44336' : '#ffc107';
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(W - 240, H - 130, 220, 110);
+  ctx.strokeStyle = infoClass;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 240, H - 130, 220, 110);
+  ctx.fillStyle = infoClass;
+  ctx.font = 'bold 11px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('▸ MOMENT LỰC', W - 225, H - 105);
+  ctx.fillStyle = '#fff';
+  ctx.font = '12px Consolas';
+  ctx.fillText('M = F·d = ' + lab5.f + '×' + lab5.l.toFixed(2), W - 225, H - 82);
+  ctx.font = 'bold 16px Consolas';
+  ctx.fillStyle = infoClass;
+  ctx.fillText('M = ' + M.toFixed(1) + ' N·m', W - 225, H - 58);
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = '#fff';
+  ctx.fillText('Lực cản: ' + lab5.load + ' N·m', W - 225, H - 35);
+}
+
+// ========== QUIZ ==========
+const quizData = [
+  { q: 'Moment lực là đại lượng đặc trưng cho:', opts: ['Độ lớn của lực', 'Tác dụng làm quay của lực', 'Hướng của lực', 'Điểm đặt của lực'], ans: 1, exp: 'Moment lực đặc trưng cho tác dụng làm quay vật quanh một điểm/trục.' },
+  { q: 'Công thức tính moment lực là:', opts: ['M = F + d', 'M = F × d', 'M = F / d', 'M = d / F'], ans: 1, exp: 'Moment lực M = F × d (lực × cánh tay đòn).' },
+  { q: 'Đơn vị của moment lực là:', opts: ['N', 'm', 'N·m', 'N/m'], ans: 2, exp: 'Moment lực có đơn vị Newton nhân mét (N·m).' },
+  { q: 'Cánh tay đòn là:', opts: ['Khoảng cách từ điểm tựa đến giá của lực', 'Chiều dài của lực', 'Khoảng cách giữa hai lực', 'Điểm đặt lực'], ans: 0, exp: 'Cánh tay đòn d là khoảng cách từ điểm tựa (trục quay) đến giá của lực.' },
+  { q: 'Điều kiện cân bằng của đòn bẩy là:', opts: ['F₁ = F₂', 'd₁ = d₂', 'F₁ × d₁ = F₂ × d₂', 'F₁ / d₁ = F₂ / d₂'], ans: 2, exp: 'Đòn bẩy cân bằng khi F₁·d₁ = F₂·d₂ (tổng moment theo chiều kim đồng hồ = ngược chiều).' },
+  { q: 'Trong đòn bẩy, nếu M₁ > M₂ (M moment bên trái lớn hơn bên phải) thì:', opts: ['Bên trái đi xuống, bên phải bẩy lên', 'Bên trái đi lên, bên phải đi xuống', 'Đòn bẩy nằm ngang', 'Cả hai bên đi xuống'], ans: 0, exp: 'Moment lớn hơn thì phía đó có xu hướng đi xuống. M₁ > M₂ → trái xuống, phải lên.' },
+  { q: 'Muốn bẩy một hòn đá nặng bằng đòn bẩy, ta nên:', opts: ['Đặt điểm tựa xa hòn đá', 'Đặt điểm tựa gần hòn đá', 'Đặt điểm tựa giữa', 'Không cần điểm tựa'], ans: 1, exp: 'Đặt điểm tựa gần vật nặng → cánh tay đòn của lực đẩy dài hơn → dùng lực nhỏ hơn.' },
+  { q: 'Ròng rọc cố định có tác dụng:', opts: ['Lợi về lực', 'Lợi về đường đi', 'Đổi hướng lực kéo', 'Lợi về công'], ans: 2, exp: 'Ròng rọc cố định chỉ đổi hướng lực kéo, không lợi về lực hay đường đi.' },
+  { q: 'Ròng rọc động cho ta lợi mấy lần về lực?', opts: ['Không lợi', '2 lần', '4 lần', '10 lần'], ans: 1, exp: 'Ròng rọc động cho lợi 2 lần về lực (F = P/2) nhưng thiệt 2 lần về đường đi.' },
+  { q: 'Ròng rọc động thiệt về:', opts: ['Lực', 'Đường đi', 'Cả hai', 'Không thiệt gì'], ans: 1, exp: 'Ròng rọc động thiệt 2 lần về đường đi (s_kéo = 2 × s_vật).' },
+  { q: 'Mặt phẳng nghiêng cho ta lợi về:', opts: ['Công', 'Lực', 'Đường đi', 'Cả ba'], ans: 1, exp: 'Mặt phẳng nghiêng cho lợi về lực nhưng thiệt về đường đi. Không lợi về công.' },
+  { q: 'Mặt phẳng nghiêng càng dài (góc nhỏ) thì lực đẩy:', opts: ['Càng lớn', 'Càng nhỏ', 'Không đổi', 'Bằng không'], ans: 1, exp: 'Mặt phẳng nghiêng càng thoải (lớn hơn) → lực đẩy càng nhỏ, càng dễ đẩy vật.' },
+  { q: 'Công thức lực đẩy vật trên mặt phẳng nghiêng là:', opts: ['F = P × h / l', 'F = P + h/l', 'F = P × l / h', 'F = P / (h×l)'], ans: 0, exp: 'F = P·h/l = P·sin(α) với h là chiều cao, l là chiều dài mặt phẳng nghiêng.' },
+  { q: 'Định luật về công phát biểu:', opts: ['Được lợi bao nhiêu lần về lực thì được lợi bấy nhiêu lần về đường đi', 'Được lợi bao nhiêu lần về lực thì thiệt bấy nhiêu lần về đường đi', 'Không bao giờ được lợi về lực', 'Càng dùng máy cơ đơn giản càng có lợi về công'], ans: 1, exp: 'Định luật về công: Không máy cơ đơn giản nào cho lợi về công. Được lợi bao nhiêu lần về lực thì thiệt bấy nhiêu lần về đường đi.' },
+  { q: 'Moment lực của một lực F = 20 N có cánh tay đòn d = 0,5 m là:', opts: ['10 N·m', '20 N·m', '40 N·m', '0,025 N·m'], ans: 0, exp: 'M = F × d = 20 × 0,5 = 10 N·m.' },
+  { q: 'Đòn bẩy loại 1 có đặc điểm:', opts: ['Điểm tựa ở giữa hai lực', 'Điểm tựa ở một đầu', 'Không có điểm tựa', 'Có hai điểm tựa'], ans: 0, exp: 'Đòn bẩy loại 1: điểm tựa nằm giữa hai lực (như bập bênh, kéo cắt).' },
+  { q: 'Bập bênh là ứng dụng của:', opts: ['Ròng rọc', 'Đòn bẩy', 'Mặt phẳng nghiêng', 'Đinh ốc'], ans: 1, exp: 'Bập bênh là đòn bẩy loại 1 với điểm tựa ở giữa.' },
+  { q: 'Dùng cờ lê dài hơn để vặn bu lông vì:', opts: ['Cờ lê dài đẹp hơn', 'Moment lớn hơn → dễ vặn', 'Moment nhỏ hơn', 'Cờ lê ngắn bị gãy'], ans: 1, exp: 'Tay đòn dài hơn → moment M = F·d lớn hơn → vặn bu lông dễ hơn với cùng lực.' },
+  { q: 'Kéo cắt là đòn bẩy loại mấy?', opts: ['Loại 1 (điểm tựa giữa)', 'Loại 2 (vật giữa)', 'Loại 3 (lực giữa)', 'Không phải đòn bẩy'], ans: 0, exp: 'Kéo cắt là đòn bẩy loại 1, điểm tựa (chốt) nằm giữa tay cầm và lưỡi cắt.' },
+  { q: 'Xe cút kít (xe rùa) là đòn bẩy loại mấy?', opts: ['Loại 1', 'Loại 2 (vật ở giữa)', 'Loại 3', 'Không phải đòn bẩy'], ans: 1, exp: 'Xe cút kít là đòn bẩy loại 2: bánh xe là điểm tựa, vật nặng ở giữa, tay cầm ở đầu kia.' },
+  { q: 'Khi dùng ròng rọc động kéo vật nặng 200 N lên cao 2m, ta cần kéo dây một đoạn:', opts: ['1 m', '2 m', '4 m', '200 m'], ans: 2, exp: 'Ròng rọc động: s_kéo = 2 × s_vật = 2 × 2 = 4 m.' },
+  { q: 'Muốn có lợi cả về lực và đổi hướng kéo, ta dùng:', opts: ['Ròng rọc cố định', 'Ròng rọc động', 'Palăng (pa-lăng)', 'Mặt phẳng nghiêng'], ans: 2, exp: 'Pa-lăng kết hợp ròng rọc cố định và động → vừa lợi về lực vừa đổi hướng kéo.' },
+  { q: 'Đơn vị của công là:', opts: ['N', 'N·m (hay J)', 'm', 'N/m'], ans: 1, exp: 'Công có đơn vị Jun (J) = N·m. Cùng đơn vị với moment lực nhưng khác đại lượng.' },
+  { q: 'Lực có tác dụng làm quay khi:', opts: ['Giá của lực đi qua trục quay', 'Giá của lực không đi qua trục quay', 'Lực rất lớn', 'Lực nằm ngang'], ans: 1, exp: 'Lực chỉ có tác dụng làm quay khi giá của lực KHÔNG đi qua trục quay (d ≠ 0).' },
+  { q: 'Moment lực phụ thuộc vào:', opts: ['Chỉ độ lớn của lực', 'Chỉ cánh tay đòn', 'Cả độ lớn lực và cánh tay đòn', 'Chỉ hướng của lực'], ans: 2, exp: 'M = F × d → phụ thuộc vào cả độ lớn lực F và cánh tay đòn d.' },
+  { q: 'Bập bênh cân bằng khi:', opts: ['Hai người nặng bằng nhau', 'Hai người ngồi cách điểm tựa bằng nhau', 'M₁ = M₂', 'Cả A và B đều đúng'], ans: 2, exp: 'Cân bằng khi tổng moment = nhau. Có thể người nặng ngồi gần, người nhẹ ngồi xa để M₁ = M₂.' }
+];
+
+let quizState = { correct: 0, wrong: 0, answered: new Set() };
+function renderQuiz() {
+  const list = document.getElementById('quiz-list');
+  list.innerHTML = '';
+  quizState = { correct: 0, wrong: 0, answered: new Set() };
+  quizData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qc-' + i;
+    const letters = ['A', 'B', 'C', 'D'];
+    card.innerHTML = `
+      <div class="q-head"><div class="q-badge">${i + 1}</div></div>
+      <div class="q-text">${item.q}</div>
+      <div class="q-opts">
+        ${item.opts.map((o, j) => `<div class="q-opt" onclick="ansQuiz(${i}, ${j})"><span class="q-letter">${letters[j]}.</span><span>${o}</span></div>`).join('')}
+      </div>
+      <div class="q-explain" id="qe-${i}"><b>💡 Giải thích:</b> ${item.exp}</div>
+    `;
+    list.appendChild(card);
+  });
+  updateQuizUI();
+}
+function ansQuiz(qI, cI) {
+  if (quizState.answered.has(qI)) return;
+  quizState.answered.add(qI);
+  const card = document.getElementById('qc-' + qI);
+  const opts = card.querySelectorAll('.q-opt');
+  const item = quizData[qI];
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[item.ans].classList.add('correct');
+  if (cI === item.ans) { quizState.correct++; card.classList.add('correct'); }
+  else { quizState.wrong++; opts[cI].classList.add('wrong'); card.classList.add('wrong'); }
+  document.getElementById('qe-' + qI).classList.add('show');
+  PROGRESS.quizCorrect = quizState.correct;
+  saveProg();
+  updateQuizUI();
+}
+function updateQuizUI() {
+  document.getElementById('q-correct').textContent = quizState.correct;
+  document.getElementById('q-wrong').textContent = quizState.wrong;
+  document.getElementById('q-percent').textContent = Math.round(quizState.answered.size / quizData.length * 100) + '%';
+}
+function resetQuiz() { renderQuiz(); }
+
+// ========== ESSAY ==========
+const essayData = [
+  { q: 'Nêu định nghĩa moment lực. Viết công thức và đơn vị.',
+    a: `<p><b>Định nghĩa:</b> Moment lực là đại lượng đặc trưng cho tác dụng làm quay của lực quanh một điểm hoặc một trục.</p>
+        <p><b>Công thức:</b></p><div class="fml">M = F · d</div>
+        <p>Trong đó:</p>
+        <ul>
+          <li><b>M</b>: moment lực (N·m)</li>
+          <li><b>F</b>: độ lớn của lực (N)</li>
+          <li><b>d</b>: cánh tay đòn — khoảng cách từ trục quay đến giá của lực (m)</li>
+        </ul>
+        <p><b>Lưu ý:</b> Lực chỉ có tác dụng làm quay khi giá của lực KHÔNG đi qua trục quay.</p>` },
+  { q: 'Phát biểu điều kiện cân bằng của đòn bẩy. Cho ví dụ thực tế.',
+    a: `<p><b>Điều kiện cân bằng:</b> Đòn bẩy cân bằng khi tổng moment của các lực làm quay theo chiều kim đồng hồ bằng tổng moment của các lực làm quay ngược chiều kim đồng hồ.</p>
+        <p>Với đòn bẩy có 2 lực:</p><div class="fml">F₁ · d₁ = F₂ · d₂</div>
+        <p><b>Ví dụ thực tế:</b></p>
+        <ul>
+          <li><b>Bập bênh:</b> Người nặng ngồi gần điểm tựa, người nhẹ ngồi xa → cân bằng.</li>
+          <li><b>Kéo cắt:</b> Điểm tựa ở chốt, tay cầm dài hơn lưỡi kéo → được lợi về lực.</li>
+          <li><b>Xe cút kít:</b> Vật đặt gần bánh xe, tay cầm xa → nhẹ nhàng đẩy.</li>
+        </ul>` },
+  { q: 'So sánh ròng rọc cố định và ròng rọc động về: lực kéo, đường đi, hướng kéo.',
+    a: `<p><b>1. Về lực kéo:</b></p>
+        <ul>
+          <li>Ròng rọc cố định: <b>F = P</b> (không lợi về lực)</li>
+          <li>Ròng rọc động: <b>F = P/2</b> (lợi 2 lần về lực)</li>
+        </ul>
+        <p><b>2. Về đường đi:</b></p>
+        <ul>
+          <li>Ròng rọc cố định: <b>s_kéo = s_vật</b></li>
+          <li>Ròng rọc động: <b>s_kéo = 2 × s_vật</b> (thiệt 2 lần)</li>
+        </ul>
+        <p><b>3. Về hướng kéo:</b></p>
+        <ul>
+          <li>Ròng rọc cố định: <b>đổi hướng</b> (kéo xuống, vật lên)</li>
+          <li>Ròng rọc động: <b>không đổi hướng</b> (kéo lên, vật lên)</li>
+        </ul>
+        <p><b>Kết hợp cả hai thành pa-lăng:</b> Vừa lợi về lực, vừa đổi hướng kéo.</p>` },
+  { q: 'Trình bày về mặt phẳng nghiêng. Viết công thức tính lực đẩy và giải thích tại sao đường đèo thường làm ngoằn ngoèo.',
+    a: `<p><b>Mặt phẳng nghiêng:</b> Là mặt phẳng được đặt nghiêng so với phương nằm ngang.</p>
+        <p><b>Công thức:</b></p><div class="fml">F = P · h / l</div>
+        <p>Trong đó: P là trọng lượng vật, h là chiều cao, l là chiều dài mặt phẳng nghiêng.</p>
+        <p><b>Đường đèo ngoằn ngoèo vì:</b></p>
+        <ul>
+          <li>Làm đường ngoằn ngoèo sẽ <b>tăng chiều dài l</b> của mặt phẳng nghiêng.</li>
+          <li>Theo công thức F = P·h/l: tăng l → <b>giảm lực F</b> cần thiết để lên dốc.</li>
+          <li>Xe càng dễ leo dốc, tiết kiệm nhiên liệu, an toàn hơn.</li>
+        </ul>
+        <p><b>Ứng dụng khác:</b> Cầu dốc cho xe lên, cầu thang bộ, mặt phẳng nghiêng để đẩy hàng lên xe tải.</p>` },
+  { q: 'Một người dùng đòn bẩy để bẩy một hòn đá nặng 300 N. Người đó đặt điểm tựa cách hòn đá 20 cm và ấn xuống đầu kia của đòn bẩy cách điểm tựa 100 cm. Tính lực ấn cần thiết.',
+    a: `<p><b>Tóm tắt:</b> F₁ = 300 N (vật nặng), d₁ = 20 cm = 0,2 m, d₂ = 100 cm = 1 m. Tính F₂.</p>
+        <p><b>Giải:</b></p>
+        <p>Áp dụng điều kiện cân bằng đòn bẩy:</p>
+        <div class="fml">F₁ · d₁ = F₂ · d₂</div>
+        <p>→ F₂ = (F₁ · d₁) / d₂ = (300 × 0,2) / 1 = <b>60 N</b></p>
+        <p><b>Đáp số:</b> Chỉ cần ấn 60 N (nhỏ hơn 5 lần so với trọng lượng vật).</p>
+        <p><b>Nhận xét:</b> Đặt điểm tựa gần vật nặng → lợi về lực rất nhiều.</p>` },
+  { q: 'Một vật nặng 200 N được kéo lên cao 3 m bằng ròng rọc động. Tính lực kéo cần thiết và chiều dài dây phải kéo.',
+    a: `<p><b>Tóm tắt:</b> P = 200 N, chiều cao h = 3 m (vật đi lên).</p>
+        <p><b>Giải:</b></p>
+        <p><b>1. Lực kéo cần thiết:</b> Ròng rọc động lợi 2 lần về lực:</p>
+        <div class="fml">F = P / 2 = 200 / 2 = 100 N</div>
+        <p><b>2. Chiều dài dây kéo:</b> Ròng rọc động thiệt 2 lần về đường đi:</p>
+        <div class="fml">s_kéo = 2 × h = 2 × 3 = 6 m</div>
+        <p><b>Đáp số:</b> F = 100 N, s_dây = 6 m.</p>
+        <p><b>Lưu ý:</b> Đây chính là nội dung định luật về công — được lợi 2 lần về lực thì thiệt 2 lần về đường đi, công thực hiện không đổi.</p>` }
+];
+function renderEssay() {
+  const list = document.getElementById('essay-list');
+  list.innerHTML = '';
+  essayData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'essay-card';
+    card.innerHTML = `
+      <div class="q-head"><div class="q-badge">${i + 1}</div></div>
+      <div class="q-text">${item.q}</div>
+      <button class="essay-btn" onclick="toggleEssay(${i})"><span id="eb-${i}">▸ XEM LỜI GIẢI</span></button>
+      <div class="essay-answer" id="ea-${i}">
+        <div class="ans-label">▸ LỜI GIẢI CHI TIẾT</div>
+        ${item.a}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+function toggleEssay(i) {
+  const box = document.getElementById('ea-' + i);
+  const btn = document.getElementById('eb-' + i);
+  box.classList.toggle('show');
+  btn.textContent = box.classList.contains('show') ? '▾ ẨN LỜI GIẢI' : '▸ XEM LỜI GIẢI';
+}
+function toggleAllEssays(show) {
+  essayData.forEach((_, i) => {
+    const box = document.getElementById('ea-' + i);
+    const btn = document.getElementById('eb-' + i);
+    if (box) {
+      if (show) { box.classList.add('show'); btn.textContent = '▾ ẨN LỜI GIẢI'; }
+      else { box.classList.remove('show'); btn.textContent = '▸ XEM LỜI GIẢI'; }
+    }
+  });
+}
+
+// ========== INIT ==========
+updateProg();
+setTimeout(() => {
+  updateLab1();
+  updateLab2();
+  updateLab3();
+  updateLab4();
+  updateLab5();
+}, 200);
+</script>
+
+</body>
+</html>
